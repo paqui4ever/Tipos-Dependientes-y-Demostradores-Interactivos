@@ -29,38 +29,173 @@ suc a + b = suc (a + b)
 
 _*_ : ℕ → ℕ → ℕ
 zero  * _ = zero
-suc a * b = a + b * a
+suc a * b = b + a * b
 
 -- A.1) Demostrar que la suma es asociativa.
 +-assoc : {a b c : ℕ} → (a + b) + c ≡ a + (b + c)
-+-assoc zero = {!!}
++-assoc {zero} {b} {c} = refl
++-assoc {suc a} {b} {c} = 
+              (suc a + b) + c 
+       ≡⟨ refl ⟩ 
+              suc (a + b) + c
+       ≡⟨ refl ⟩
+              suc ((a + b) + c)
+       ≡⟨ cong suc( +-assoc {a} {b} {c}) ⟩
+              suc (a + (b + c))
+       ≡⟨ refl ⟩
+              suc a + (b + c) 
+       ∎ 
 
 -- A.2) Demostrar que la suma es conmutativa.
 -- Sugerencia: demostrar lemas auxiliares que prueben que:
 --   a + zero = a
 --   a + suc b = suc (a + b)
++-zero : {a : ℕ} -> a + zero ≡ a 
++-zero {zero} = refl
++-zero {suc a} = 
+       begin
+              suc a + zero  
+       ≡⟨ refl ⟩
+              suc (a + zero) 
+       ≡⟨ cong suc (+-zero {a}) ⟩
+              suc a 
+       ∎
+
++-suc-comm : {a b : ℕ} -> a + suc b ≡ suc (a + b)
++-suc-comm {zero} {b} =
+       begin
+              zero + suc b
+       ≡⟨ refl ⟩
+              suc b 
+       ≡⟨ refl ⟩
+              suc (zero + b) 
+       ∎
++-suc-comm {suc a} {b} = 
+       begin
+              suc a + suc b
+       ≡⟨ refl ⟩
+              suc (a + suc b)
+       ≡⟨ cong suc (+-suc-comm {a} {b}) ⟩
+              suc (suc (a + b))
+       ∎
+
 +-comm : {a b : ℕ} → a + b ≡ b + a
-+-comm = {!!}
++-comm {a} {zero} = begin
+       a + zero 
+       ≡⟨ +-zero {a} ⟩
+       a
+       ∎
++-comm {a} {suc b} = begin
+       a + suc b
+       ≡⟨ +-suc-comm {a} {b} ⟩
+       suc (a + b)
+       ≡⟨ cong suc (+-comm {a} {b}) ⟩
+       suc (b + a)
+       ≡⟨ refl ⟩
+       suc b + a 
+       ∎
 
 -- A.3) Demostrar que el producto distribuye sobre la suma (a izquierda).
 *-+-distrib-l : {a b c : ℕ} → (a + b) * c ≡ a * c + b * c
-*-+-distrib-l = {!!}
+*-+-distrib-l {zero} {b} {c} = refl
+*-+-distrib-l {suc a} {b} {c} = begin
+              (suc a + b) * c 
+       ≡⟨ refl ⟩
+              c + ((a + b) * c) 
+       ≡⟨ cong (c +_) (*-+-distrib-l {a} {b} {c}) ⟩     
+              c + (a * c + b * c)
+       ≡⟨ sym (+-assoc {c} {a * c} {b * c}) ⟩
+              (c + a * c) + b * c 
+       ≡⟨ refl ⟩
+              suc a * c + b * c 
+       ∎
 
 -- A.4) Demostrar que el producto es asociativo:
 *-assoc : {a b c : ℕ} → (a * b) * c ≡ a * (b * c)
-*-assoc = {!!}
+*-assoc {zero} {b} {c} = refl
+*-assoc {suc a} {b} {c} = begin
+       (suc a * b) * c
+       ≡⟨ refl ⟩
+       (b + a * b) * c 
+       ≡⟨ *-+-distrib-l {b} {a * b} {c} ⟩
+       b * c + (a * b) * c
+       ≡⟨ cong (λ x -> b * c + x) (*-assoc {a} {b} {c}) ⟩
+       b * c + a * (b * c)
+       ≡⟨ refl ⟩
+       (suc a) * (b * c)
+       ∎
 
 -- A.5) Demostrar que el producto es conmutativo.
 -- Sugerencia: demostrar lemas auxiliares que prueben que:
 --   a * zero = zero
 --   a * suc b = a + a * b
+*-zero : {a : ℕ} -> a * zero ≡ zero 
+*-zero {zero} = refl
+*-zero {suc a} = begin
+       suc a * zero 
+       ≡⟨ refl ⟩
+       zero + a * zero 
+       ≡⟨ refl ⟩
+       a * zero 
+       ≡⟨ *-zero {a} ⟩
+       zero
+       ∎
+
+*-suc-comm : {a b : ℕ} -> a * suc b ≡ a + a * b 
+*-suc-comm {zero} {b} = refl
+*-suc-comm {suc a} {b} = begin
+       suc a * suc b 
+       ≡⟨ refl ⟩
+       suc b + (a * suc b) 
+       ≡⟨ cong (λ x -> suc b + x) (*-suc-comm {a} {b})⟩
+       suc b + (a + a * b)
+       ≡⟨ sym (+-assoc {suc b} {a} {a * b}) ⟩
+       (suc b + a) + a * b 
+       ≡⟨ refl ⟩
+       suc (b + a) + a * b 
+       ≡⟨ cong (λ x -> suc x + a * b) (+-comm {b} {a}) ⟩
+       suc (a + b) + a * b 
+       ≡⟨ refl ⟩
+       suc a + b + a * b
+       ≡⟨ +-assoc {suc a} {b} {a * b} ⟩
+       suc a + (b + a * b)
+       ≡⟨ refl ⟩
+       suc a + suc a * b  
+       ∎
+
 *-comm : {a b : ℕ} → a * b ≡ b * a
-*-comm = {!!}
+*-comm {zero} {b} = begin
+       zero * b 
+       ≡⟨ refl ⟩
+       zero 
+       ≡⟨ sym (*-zero {b})⟩
+       b * zero 
+       ∎
+*-comm {suc a} {b} = begin
+       suc a * b 
+       ≡⟨ refl ⟩
+       b + a * b
+       ≡⟨ cong (λ x -> b + x) (*-comm {a} {b}) ⟩
+       b + b * a 
+       ≡⟨ sym (*-suc-comm {b} {a}) ⟩
+       b * suc a 
+       ∎
 
 -- A.6) Demostrar que el producto distribuye sobre la suma (a derecha).
 -- Sugerencia: usar la conmutatividad y la distributividad a izquierda.
 *-+-distrib-r : {a b c : ℕ} → a * (b + c) ≡ a * b + a * c
-*-+-distrib-r = {!!}
+*-+-distrib-r {zero} {b} {c} = refl
+*-+-distrib-r {suc a} {b} {c} = begin
+       suc a * (b + c)
+       ≡⟨ *-comm {suc a} {b + c} ⟩
+       (b + c) * suc a 
+       ≡⟨ *-+-distrib-l {b} {c} {suc a} ⟩
+       b * suc a + c * suc a 
+       ≡⟨ cong (λ x -> x + c * suc a) (*-comm {b} {suc a}) ⟩
+       suc a * b + c * suc a 
+       ≡⟨ cong (λ x -> suc a * b + x) (*-comm {c} {suc a}) ⟩
+       suc a * b + suc a * c
+       ∎
 
 --------------------------------------------------------------------------------
 
@@ -96,8 +231,8 @@ zero-no-es-suc = {!!}
 -- * Para el caso en el que n = suc n' y m = zero, usar el ítem B.2 y propiedades de la suma.
 -- * Para el caso en el que n = suc n' y m = suc m', recurrir a la hipótesis inductiva y propiedades de la suma.
 
--- ≤?-completa : {n m : ℕ} → n ≤ m → (n ≤? m) ≡ true
--- ≤?-completa = {!!}
+≤?-completa : {n m : ℕ} → n ≤ m → (n ≤? m) ≡ true
+≤?-completa = {!!}
 
 --------------------------------------------------------------------------------
 
