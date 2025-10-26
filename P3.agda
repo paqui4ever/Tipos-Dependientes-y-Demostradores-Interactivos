@@ -89,16 +89,42 @@ inv-of-inv-is-refl {p = refl} = refl
 ∙-cancel-left {A} {x} {y} {z} {p} {q} {q'} pq≡pq' =
   begin
     q
-  ≡⟨ {!   !} ⟩
-    ((p ⁻¹) ∙ p) ∙ q      -- (ayuda)
-  ≡⟨ {!!} ⟩
+  ≡⟨ (sym (∙-refl-left {p = q})) ⟩
+    refl ∙ q      
+  ≡⟨ cong (_∙ q) (sym ∙-⁻¹-left) ⟩
+    ((p ⁻¹) ∙ p) ∙ q -- (ayuda)
+  ≡⟨ ∙-assoc ⟩
+    (p ⁻¹) ∙ (p ∙ q) 
+  ≡⟨ cong ((p ⁻¹) ∙_) (pq≡pq') ⟩
+    (p ⁻¹) ∙ (p ∙ q') 
+  ≡⟨ sym ∙-assoc ⟩
+    ((p ⁻¹) ∙ p) ∙ q'
+  ≡⟨ cong (_∙ q') ∙-⁻¹-left ⟩
+    refl ∙ q'
+  ≡⟨ ∙-refl-left ⟩
     q'
   ∎
 
 ∙-cancel-right : {A : Set} {x y z : A} {p p' : x ≡ y} {q : y ≡ z}
                → p ∙ q ≡ p' ∙ q
                → p ≡ p'
-∙-cancel-right = {!!}
+∙-cancel-right {A} {x} {y} {z} {p} {p'} {q} pq≡p'q = begin
+    p
+    ≡⟨ sym (∙-refl-right {p = p}) ⟩
+    p ∙ refl
+    ≡⟨ cong (p ∙_) (sym ∙-⁻¹-right) ⟩
+    p ∙ (q ∙ (q ⁻¹)) 
+    ≡⟨ sym ∙-assoc ⟩
+    (p ∙ q) ∙ (q ⁻¹)
+    ≡⟨ cong (_∙ (q ⁻¹)) (pq≡p'q) ⟩ 
+    (p' ∙ q) ∙ (q ⁻¹)
+    ≡⟨ ∙-assoc ⟩
+    p' ∙ (q ∙ (q ⁻¹))
+    ≡⟨ cong (p' ∙_) ∙-⁻¹-right ⟩
+    p' ∙ refl 
+    ≡⟨ ∙-refl-right ⟩
+    p' 
+    ∎
 
 -- A.6) Usando las propiedades anteriores y sin hacer pattern matching sobre los caminos,
 -- demostrar las siguientes propiedades, que caracterizan a la inversa a izquierda y
@@ -107,12 +133,36 @@ inv-of-inv-is-refl {p = refl} = refl
 ⁻¹-univ-left : {A : Set} {x y z : A} {p : x ≡ y} {q : y ≡ x}
              → p ∙ q ≡ refl
              → p ≡ q ⁻¹
-⁻¹-univ-left = {!!}
+⁻¹-univ-left {A} {x} {y} {z} {p} {q} pq≡refl = begin
+    p 
+    ≡⟨ sym ∙-refl-right ⟩
+    p ∙ refl
+    ≡⟨ cong (p ∙_) (sym ∙-⁻¹-right) ⟩
+    p ∙ (q ∙ (q ⁻¹))
+    ≡⟨ sym ∙-assoc ⟩
+    (p ∙ q) ∙ (q ⁻¹)
+    ≡⟨ cong (_∙ (q ⁻¹)) (pq≡refl) ⟩
+    refl ∙ (q ⁻¹)
+    ≡⟨ ∙-refl-left ⟩
+    q ⁻¹
+    ∎
 
 ⁻¹-univ-right : {A : Set} {x y z : A} {p : x ≡ y} {q : y ≡ x}
               → p ∙ q ≡ refl
               → q ≡ p ⁻¹
-⁻¹-univ-right = {!!}
+⁻¹-univ-right {A} {x} {y} {z} {p} {q} pq≡refl = begin
+    q 
+    ≡⟨ sym ∙-refl-left ⟩
+    refl ∙ q 
+    ≡⟨ cong (_∙ q) (sym ∙-⁻¹-left) ⟩
+    ((p ⁻¹) ∙ p) ∙ q 
+    ≡⟨ ∙-assoc ⟩
+    (p ⁻¹) ∙ (p ∙ q)
+    ≡⟨ cong ((p ⁻¹) ∙_) (pq≡refl) ⟩
+    (p ⁻¹) ∙ refl
+    ≡⟨ ∙-refl-right ⟩
+    (p ⁻¹)
+    ∎
 
 -- A.7) Usando las propiedades anteriores y sin hacer pattern matching sobre los caminos,
 -- demostrar la siguiente propiedad de conmutación entre la composición de caminos y
@@ -120,7 +170,17 @@ inv-of-inv-is-refl {p = refl} = refl
 
 ∙-⁻¹-comm : {A : Set} {x y z : A} {p : x ≡ y} {q : y ≡ z}
              → (p ∙ q)⁻¹ ≡ (q ⁻¹) ∙ (p ⁻¹)
-∙-⁻¹-comm = {!!}
+∙-⁻¹-comm {A} {x} {y} {z} {p} {q} = begin
+    (p ∙ q)⁻¹
+    ≡⟨ sym ∙-refl-left ⟩
+    refl ∙ (p ∙ q)⁻¹
+    ≡⟨ cong (_∙ (p ∙ q)⁻¹) (sym (∙-⁻¹-right {p = (p ∙ q)})) ⟩
+    ((p ∙ q) ∙ ((p ∙ q)⁻¹)) ∙ (p ∙ q)⁻¹
+    ≡⟨ cong ((p ∙ q) ∙_∙ (p ∙ q)⁻¹) ∙-⁻¹-comm ⟩
+    ((p ∙ q) ∙ ((q ⁻¹) ∙ (p ⁻¹))) ∙ (p ∙ q)⁻¹
+    ≡⟨ ? ⟩
+    ?
+    ∎
 
 ---- Parte B ----
 
