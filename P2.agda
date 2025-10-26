@@ -219,20 +219,50 @@ suc n ≤? suc m = n ≤? m
 -- Sugerencia: seguir el esquema de inducción con el que se define la función _≤?_.
 
 ≤?-correcta : {n m : ℕ} → (n ≤? m) ≡ true → n ≤ m
-≤?-correcta = {!!}
+≤?-correcta {zero} {m} _ = m , +-zero
+≤?-correcta {suc n} {zero} ()
+≤?-correcta {suc n} {suc m} p with ≤?-correcta {n} {m} p 
+... | (k , (k+n≡m)) = (k , (begin
+       k + suc n 
+       ≡⟨ +-suc-comm ⟩
+       suc (k + n)
+       ≡⟨ cong suc (k+n≡m) ⟩
+       suc m 
+       ∎))
 
 -- B.2) Demostrar que es imposible que el cero sea el sucesor de algún natural:
 
 zero-no-es-suc : {n : ℕ} → suc n ≡ zero → ⊥
-zero-no-es-suc = {!!}
+zero-no-es-suc ()
 
 -- B.3) Demostrar que la función es completa con respecto a su especificación.
 -- Sugerencia: seguir el esquema de inducción con el que se define la función _≤?_.
 -- * Para el caso en el que n = suc n' y m = zero, usar el ítem B.2 y propiedades de la suma.
 -- * Para el caso en el que n = suc n' y m = suc m', recurrir a la hipótesis inductiva y propiedades de la suma.
 
+plus-suc-zero-contrad : ∀ {k n} → k + suc n ≡ zero → ⊥
+plus-suc-zero-contrad {zero} {n} ()
+plus-suc-zero-contrad {suc k} {n} ()
+
+pred-suc : ∀ {n m} → suc n ≡ suc m → n ≡ m
+pred-suc refl = refl
+
 ≤?-completa : {n m : ℕ} → n ≤ m → (n ≤? m) ≡ true
-≤?-completa = {!!}
+≤?-completa {zero} {suc m} p = refl
+≤?-completa {zero} {zero} p = refl
+≤?-completa {suc n} {zero} (k , (k+sucn≡zero)) = ⊥-elim (plus-suc-zero-contrad (k+sucn≡zero))  
+≤?-completa {suc n} {suc m} (k , eq) = 
+       let 
+              eq' = k + n ≡ m 
+              eq' = pred-suc eq 
+       in
+       begin
+              suc n ≤? suc m
+              ≡⟨ refl ⟩
+              n ≤? m
+              ≡⟨ ≤?-correcta {n} {m} (k , eq') ⟩
+              true
+              ∎
 
 --------------------------------------------------------------------------------
 
